@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -296,8 +298,16 @@ fun SessionScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
 
-        ApprovalCards(api, scope, pending, onError = { error = it })
-        QuestionCards(api, scope, pending)
+        // Tall question forms must scroll, not clip off the bottom of the screen.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(max = 320.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            ApprovalCards(api, scope, pending, onError = { error = it })
+            QuestionCards(api, scope, pending)
+        }
 
         if (isWorker == false) {
             WorkersStrip(workers, onOpenConversation)
