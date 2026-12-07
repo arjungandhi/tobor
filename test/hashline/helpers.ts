@@ -124,7 +124,7 @@ export interface Reply {
 }
 
 const toReply = (r: ToolExecutionResult | ToolPark): Reply => {
-	if (r.sleep !== undefined || r.wait !== undefined) throw new Error("unexpected tool park");
+	if (r.kind !== undefined) throw new Error("unexpected tool park");
 	return reply(r as ToolExecutionResult);
 };
 

@@ -127,7 +127,7 @@ export function createWorkerHolder(deps: WorkerHolderDeps = {}): WorkerHolderTas
 				const handle = await runtime.conversation(conversationId as ConversationId, context);
 				if (!handle) throw new Error(`worker conversation ${conversationId} missing`);
 				await runtime.commit(async (tx) => {
-					const submissionId = await handle.submit(tx, {
+					const submissionId = await handle.admit(tx, {
 						type: "input",
 						content: input.brief,
 						requestId: input.requestId,
@@ -167,7 +167,7 @@ export function createWorkerHolder(deps: WorkerHolderDeps = {}): WorkerHolderTas
 					if (result === undefined) {
 						return { status: "running", checkpoint: { phase: "await", conversationId, submissionId: latest } };
 					}
-					await director.submit(tx, {
+					await director.admit(tx, {
 						type: "input",
 						content: reportText(input.name, result.state, result.answer, result.reason),
 						requestId: `${input.requestId}:report`,
@@ -185,7 +185,7 @@ export function createWorkerHolder(deps: WorkerHolderDeps = {}): WorkerHolderTas
 				const director = await runtime.conversation(input.directorId, context);
 				if (director) {
 					await runtime.commit(async (tx) => {
-						await director.submit(tx, {
+						await director.admit(tx, {
 							type: "input",
 							content: reportText(input.name, result.state, result.answer, result.reason),
 							requestId: `${input.requestId}:report`,

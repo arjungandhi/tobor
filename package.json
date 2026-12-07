@@ -15,21 +15,21 @@
     "build:arm64": "bun run gen:assets && bun build --compile --minify --bytecode --format=esm --target=bun-linux-arm64 build/compile-entry.ts --outfile dist/tobor-arm64"
   },
   "dependencies": {
-    "@earendil-works/chord": "1.6.0",
-    "@earendil-works/pi-ai": "1.6.0",
-    "@earendil-works/pi-durable": "1.6.0",
-    "@earendil-works/pi-schema": "1.6.0",
-    "@earendil-works/pi-tui": "1.6.0",
+    "@earendil-works/chord": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-durable": "1.8.0",
+    "@earendil-works/pi-schema": "1.8.0",
+    "@earendil-works/pi-tui": "1.8.0",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "cron-parser": "5.10.6",
-    "ws": "8.23.0",
+    "cron-parser": "5.10.7",
+    "ws": "8.23.1",
     "yaml": "2.9.1"
   },
   "devDependencies": {
     "@types/bun": "1.4.5",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/ws": "8.18.2",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
