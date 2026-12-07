@@ -153,7 +153,7 @@ export function createScheduleTask(deps: ScheduleTaskDeps): ScheduleTask {
 				await runtime.commit(async (tx) => {
 					const def = (await tx.doc(SchedulesDoc, runtime.conversationId)).schedules[scheduleId];
 					if (!def) return done;
-					const submissionId = await handle.submit(tx, {
+					const submissionId = await handle.admit(tx, {
 						type: "input",
 						content: runPrompt(fireAt, def.prompt),
 						requestId: runRequestId(scheduleId, fireAt),

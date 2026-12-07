@@ -301,7 +301,7 @@ export function workersModule(host: () => WorkerHost, options: { pollMs?: number
 				const w = (await tx.doc(WorkersDoc, directorId)).workers[args.id];
 				if (!w) return `No worker ${args.id}`;
 				if (!isLive(w)) return `worker already ${w.state}; spawn a new task`;
-				const submissionId = await conversation.submit(tx, {
+				const submissionId = await conversation.admit(tx, {
 					type: "input",
 					content: args.message,
 					requestId: `${api.callId}:send`,

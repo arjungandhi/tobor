@@ -29,7 +29,7 @@ export function stripCopiedPrefixes(content: string): string {
 
 /** Whether `execute()` returned a park rather than a result (pi-durable keeps its own guard private). */
 function isPark(returned: Awaited<ReturnType<WriteTool["execute"]>>): returned is ToolPark {
-	return returned.sleep !== undefined || returned.wait !== undefined;
+	return returned.kind !== undefined;
 }
 
 /** Wrap pi-durable's `write` (keeping its file queue): strip copied prefixes, record `seen = "all"`, prepend `[path#TAG]`. */
