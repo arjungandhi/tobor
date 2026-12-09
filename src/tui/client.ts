@@ -32,6 +32,7 @@ import type {
 	PutToborFileRequest,
 	RestartResponse,
 	ScheduleResponse,
+	ScheduleRun,
 	SessionDetail,
 	SessionId,
 	ToborFileResponse,
@@ -282,6 +283,11 @@ export class ApiClient {
 	/** `DELETE /api/schedules/:id`. */
 	deleteSchedule(id: string): Promise<OkResponse> {
 		return this.request("DELETE", `/api/schedules/${encodeURIComponent(id)}`);
+	}
+
+	/** `POST /api/schedules/:id/run` — fire now, even when disabled; 409 while the previous run is still unsettled. */
+	runSchedule(id: string): Promise<{ id: string; run: ScheduleRun }> {
+		return this.request("POST", `/api/schedules/${encodeURIComponent(id)}/run`);
 	}
 
 	/** `GET /api/tobor/files/*path` (`""` is the `.tobor/` root). */

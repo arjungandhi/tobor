@@ -318,6 +318,11 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
 		schedules = [...schedules, schedule];
 		return send(res, 200, { id });
 	}
+	if (method === "POST" && (match = m(/^\/api\/schedules\/(\w+)\/run$/))) {
+		const s = schedules.find((x) => x.id === match?.[1]);
+		if (!s) return send(res, 404, { error: "no such schedule", code: "not_found" });
+		return send(res, 202, { id: s.id, run: { fireAt: Date.now(), conversationId: 1, status: "running" } });
+	}
 	if ((match = m(/^\/api\/schedules\/(\w+)$/))) {
 		const s = schedules.find((x) => x.id === match?.[1]);
 		if (!s) return send(res, 404, { error: "no such schedule", code: "not_found" });
