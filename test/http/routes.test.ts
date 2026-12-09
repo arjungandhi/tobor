@@ -260,6 +260,7 @@ describe("routes", () => {
 
 	it("artifacts and schedules", async () => {
 		const sched = { id: "s1", name: "n", runs: [] };
+		const started = { fireAt: 1, conversationId: 7, submissionId: 9, status: "running" };
 		const { port, calls } = await api({
 			"artifacts.list": [{ slug: "a" }],
 			"artifacts.revisions": [{ rev: "r1" }],
@@ -267,6 +268,11 @@ describe("routes", () => {
 			"schedules.create": { id: "s1" },
 			"schedules.get": (id: unknown) => (id === "s1" ? sched : undefined),
 			"schedules.update": sched,
+			"schedules.run": (id: unknown) => {
+				if (id === "s2") throw new HostError(404, "not_found", "no schedule s2");
+				if (id === "s3") throw new HostError(409, "conflict", "previous run still in progress");
+				return { id, run: started };
+			},
 		});
 		expect((await http(port, "GET", "/api/artifacts?project=p")).body).toEqual([{ slug: "a" }]);
 		expect(calls.at(-1)?.args).toEqual([{ projectId: "p" }]);
@@ -280,6 +286,10 @@ describe("routes", () => {
 		expect((await http(port, "PUT", "/api/schedules/s1", { body: { enabled: true } })).body).toEqual(sched);
 		expect(calls.at(-1)?.args).toEqual(["s1", { enabled: true }]);
 		expect((await http(port, "PUT", "/api/schedules/s1", { body: { enabled: "yes" } })).status).toBe(400);
+		expect(await http(port, "POST", "/api/schedules/s1/run", { body: {} })).toMatchObject({ status: 202, body: { id: "s1", run: started } });
+		expect(calls.at(-1)).toEqual({ method: "schedules.run", args: ["s1"] });
+		expect((await http(port, "POST", "/api/schedules/s2/run", { body: {} })).status).toBe(404);
+		expect((await http(port, "POST", "/api/schedules/s3/run", { body: {} })).status).toBe(409);
 		expect((await http(port, "DELETE", "/api/schedules/s1")).body).toEqual({ ok: true });
 	});
 });

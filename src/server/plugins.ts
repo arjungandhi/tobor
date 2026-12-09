@@ -56,6 +56,7 @@ export async function buildPlugins(home: string): Promise<BuiltPlugins> {
 			events,
 			notify,
 			systemConversationId: c.systemConversationId,
+			registry: c.registry,
 			sessions: c.sessions,
 		};
 	});

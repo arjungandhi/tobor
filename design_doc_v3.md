@@ -39,7 +39,7 @@ Most of what else omp provides (LSP, plan mode, profiles, codemode, collab) is o
 
 Ships first: sessions (create, watch, steer/follow-up, abort, approvals, titles, archive/delete); hashline `read`/`edit` with `PUT` range/insert/append, `REM` and `MV`; `write`, `bash`; artifacts (store, viewer on its own origin, retro-log, PDF); schedules (new conversation per run); director-mode subagents (agent definitions, `task`/`wait`/`agent_output`, `todo`, workers panel); MCP (stdio + http with bearer/static headers, tool registration, approval mapping); agent data repo and editors; ntfy; `tobor init|node|tui|login|backup|version`; the **TUI** as the first client; **both** the Nix flake and the npm tarball (the owner runs both host types).
 
-Deferred: the web app (after the TUI) and the Android app; `CUT` and registers; Web Push; schedule reuse of `conversation:<id>`; `POST /api/schedules/:id/run`; `artifact_export` format `html`; fork; manual compact; `.tobor` history/diff endpoints (`/api/tobor/history`, `/api/tobor/diff`); `tobor logout`; the Android placeholder directory; MCP OAuth servers, resources and prompts.
+Deferred: the web app (after the TUI) and the Android app; `CUT` and registers; Web Push; schedule reuse of `conversation:<id>`; `artifact_export` format `html`; fork; manual compact; `.tobor` history/diff endpoints (`/api/tobor/history`, `/api/tobor/diff`); `tobor logout`; the Android placeholder directory; MCP OAuth servers, resources and prompts.
 
 ## Why pi-durable
 
@@ -408,6 +408,7 @@ All JSON; mutating requests require `Content-Type: application/json`. The API ac
 - `GET/PUT/DELETE /api/tobor/files/*path`; `GET /api/tobor/history`, `GET /api/tobor/diff`
 - `GET /api/artifacts?project=`, `GET /api/artifacts/:projectId/:slug/revisions`
 - `GET/POST /api/schedules`, `GET/PUT/DELETE /api/schedules/:id`
+- `POST /api/schedules/:id/run` → 202 `{id, run}`: manual trigger that fires the schedule now; ignores `enabled` and misfire grace, refuses with 409 while the previous run is unsettled (404 for an unknown id).
 - Artifacts origin only: `GET /art/:projectId/:slug`, `/art/r/:rev`, `/art/:projectId/:slug.pdf`, `/art/r/:rev.pdf`
 
 ### WebSocket

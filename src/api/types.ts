@@ -583,6 +583,9 @@ export type UpdateScheduleRequest = Partial<CreateScheduleRequest>;
 /** Response to `GET`/`PUT /api/schedules/:id`. */
 export type ScheduleResponse = Schedule;
 
+/** Response to `POST /api/schedules/:id/run`: the run that was started. */
+export type RunScheduleResponse = { id: string; run: ScheduleRun };
+
 // ─── WebSocket: /api/sessions/:id/watch ─────────────────────────────────────────────────────────────────────────────
 
 /** The `from` query parameter of the watch socket, JSON-encoded (pi-durable `ConversationWindow`). */

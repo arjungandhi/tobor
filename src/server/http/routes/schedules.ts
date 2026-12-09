@@ -3,7 +3,7 @@ import { APPROVAL_MODES } from "../../../config/schema.js";
 import { optBool, optEnum, optString, reqString } from "../json.js";
 import { notFound, Reply, type Router } from "../router.js";
 
-/** Schedule CRUD. */
+/** Schedule CRUD and manual runs. */
 export function schedulesRoutes(r: Router): void {
 	r.on("GET", "/api/schedules", async ({ host }) => host.schedules.list());
 
@@ -20,6 +20,8 @@ export function schedulesRoutes(r: Router): void {
 	});
 
 	r.on("PUT", "/api/schedules/:id", async ({ host, params, body }) => host.schedules.update(params.id!, fields(await body())));
+
+	r.on("POST", "/api/schedules/:id/run", async ({ host, params }) => new Reply(202, await host.schedules.run(params.id!)));
 
 	r.on("DELETE", "/api/schedules/:id", async ({ host, params }) => {
 		await host.schedules.delete(params.id!);

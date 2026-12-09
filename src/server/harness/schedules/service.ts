@@ -12,12 +12,12 @@ import { APPROVAL_MODES, type ConfigError, parseModelRef } from "../../../config
 import { type ScheduleRecord, SchedulesDoc } from "../../../docs.js";
 import { type Host, HostError, type ScheduleService, type SessionIndex } from "../../../host.js";
 import { cronError, hostZone, isValidZone, nextCronFire, parseAt } from "./cron.js";
-import { createScheduleTask, plain, type ScheduleTask } from "./task.js";
+import { admitRun, createRunConversation, createScheduleTask, plain, previousUnsettled, type ScheduleTask } from "./task.js";
 
 /** What the schedule service reads from the node, at call time. */
 export type ScheduleHost = Pick<
 	Host,
-	"harness" | "ctx" | "config" | "events" | "notify" | "systemConversationId"
+	"harness" | "ctx" | "config" | "events" | "notify" | "systemConversationId" | "registry"
 > & { sessions: Pick<SessionIndex, "resolveCwd"> };
 
 type Fields = Omit<ScheduleRecord, "id" | "createdAt" | "updatedAt" | "taskId" | "runs">;
@@ -165,6 +165,37 @@ export class Schedules implements ScheduleService {
 			return record.taskId;
 		}, h.ctx);
 		if (taskId !== undefined) await h.harness.abortTask(taskId as TaskId, h.ctx);
+	}
+
+	async run(id: string): Promise<{ id: string; run: ScheduleRun }> {
+		const h = this.host();
+		const fireAt = Date.now();
+		const refuse = () => new HostError(409, "conflict", `schedule ${id}: previous run still in progress`);
+		// Ignores `enabled` and misfire grace; the overlap rule is the task's.
+		const conversationId = await h.harness.commit(async (tx) => {
+			const def = (await tx.doc(SchedulesDoc, this.systemId())).schedules[id];
+			if (!def) throw new HostError(404, "not_found", `no schedule ${id}`);
+			if (await previousUnsettled(tx, def.runs)) throw refuse();
+			return createRunConversation(tx, {
+				systemId: this.systemId(),
+				config: h.config,
+				tools: h.registry.snapshot(),
+				def,
+				fireAt,
+				now: fireAt,
+			});
+		}, h.ctx);
+		const handle = await h.harness.conversation(conversationId as ConversationId, h.ctx);
+		if (!handle) throw new Error(`schedule run conversation ${conversationId} missing`);
+		const fired = await h.harness.commit(async (tx) => {
+			const def = (await tx.doc(SchedulesDoc, this.systemId())).schedules[id];
+			if (!def) throw new HostError(404, "not_found", `no schedule ${id}`);
+			if (await previousUnsettled(tx, def.runs)) throw refuse();
+			const run = await admitRun(tx, handle, def, fireAt);
+			return { def: plain(def), run };
+		}, h.ctx);
+		this.onRun(fired.def, fired.run);
+		return { id, run: fired.run };
 	}
 
 	async reconcile(): Promise<void> {
