@@ -198,6 +198,10 @@ class ToborApi(baseUrl: String) {
         send("DELETE", "/api/schedules/${encodeSegment(id)}", null)
     }
 
+    /** Fires a schedule now, enabled or not. Throws [ToborApiException] (409) when a run is still in progress. */
+    suspend fun runSchedule(id: String): RunScheduleResponse =
+        send("POST", "/api/schedules/${encodeSegment(id)}/run", "{}").decode()
+
     // ─── Socket plumbing (used by WatchClient / EventsClient) ────────────────────────────────────────────────────
 
     /** `ws(s)://host:port<path>` derived from [baseUrl], with optional query parameters. */

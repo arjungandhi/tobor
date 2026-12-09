@@ -311,6 +311,10 @@ data class CreateScheduleRequest(
 @Serializable
 data class CreateScheduleResponse(val id: String)
 
+/** Answer of `POST /api/schedules/:id/run` (202): the schedule [id] and the [run] that was just started. */
+@Serializable
+data class RunScheduleResponse(val id: String, val run: ScheduleRun)
+
 @Serializable
 data class UpdateScheduleRequest(
     val name: String? = null,
