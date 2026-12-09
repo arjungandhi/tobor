@@ -22,16 +22,16 @@ export function parseTiming(input: string): Pick<CreateScheduleRequest, "cron" |
 	return { at: at.toISOString() };
 }
 
-/** Schedules: list, Enter/e edit, n new, t enable/disable, d delete. Every action comes back to the list with the cursor on the same schedule. `focus` is the id the cursor starts on. */
+/** Schedules: list, Enter/e edit, n new, t enable/disable, r run now, d delete. Every action comes back to the list with the cursor on the same schedule. `focus` is the id the cursor starts on. */
 export async function showSchedules(app: App, focus?: string): Promise<void> {
 	const client = app.api();
 	await navigate<Schedule>(app, {
 		view: async () => ({
 			title: "schedules",
 			items: (await client.schedules()).map((s) => ({ value: s, label: `${s.enabled ? c.success("●") : c.dim("○")} ${s.name}`, description: describe(s) })),
-			hint: "Enter/e edit · n new · t enable/disable · d delete · Esc back",
+			hint: "Enter/e edit · n new · t enable/disable · r run now · d delete · Esc back",
 			emptyHint: "n new · Esc back",
-			keys: ["n", "e", "t", "d"],
+			keys: ["n", "e", "t", "r", "d"],
 			initial: focus,
 		}),
 		key: (s) => s.id,
@@ -44,6 +44,11 @@ export async function showSchedules(app: App, focus?: string): Promise<void> {
 			if (!s) return "stay";
 			if (picked.key === "t") {
 				await client.updateSchedule(s.id, { enabled: !s.enabled });
+				return "refresh";
+			}
+			if (picked.key === "r") {
+				await client.runSchedule(s.id);
+				app.flash(`schedule ${s.name}: run started`);
 				return "refresh";
 			}
 			if (picked.key === "d") {
@@ -80,7 +85,7 @@ export function fieldRows(s: Schedule): { field: ScheduleField; label: string; d
 	];
 }
 
-/** Field editor for one schedule: Enter/e edits the selected field, t enable/disable, h run history, d delete, Esc back to the list. */
+/** Field editor for one schedule: Enter/e edits the selected field, t enable/disable, r run now, h history, d delete, Esc back to the list. */
 async function editSchedule(app: App, id: string): Promise<void> {
 	const client = app.api();
 	let current: Schedule;
@@ -93,8 +98,8 @@ async function editSchedule(app: App, id: string): Promise<void> {
 				title: s.name,
 				items: fieldRows(s).map((r) => ({ value: r.field, label: r.label, description: r.description })),
 				lines: [c.dim(`${s.enabled ? "enabled" : "disabled"} · ${describe(s)}`)],
-				hint: "Enter/e edit · t enable/disable · h history · d delete · Esc back",
-				keys: ["e", "t", "h", "d"],
+				hint: "Enter/e edit · t enable/disable · r run now · h history · d delete · Esc back",
+				keys: ["e", "t", "r", "h", "d"],
 			};
 		},
 		key: (field) => field,
@@ -106,6 +111,11 @@ async function editSchedule(app: App, id: string): Promise<void> {
 			}
 			if (picked.key === "t") {
 				await client.updateSchedule(s.id, { enabled: !s.enabled });
+				return "refresh";
+			}
+			if (picked.key === "r") {
+				await client.runSchedule(s.id);
+				app.flash(`schedule ${s.name}: run started`);
 				return "refresh";
 			}
 			if (picked.key === "d") {

@@ -10,7 +10,7 @@ import type { NodeEvent } from "../../src/api/types.js";
 import { validateConfig } from "../../src/config/load.js";
 import { SessionDoc, SessionsDoc } from "../../src/docs.js";
 import { EventBus } from "../../src/events.js";
-import type { Notification } from "../../src/host.js";
+import { HostError, type Notification } from "../../src/host.js";
 import { type ScheduleHost, Schedules } from "../../src/server/harness/schedules/service.js";
 import type { QuestionService } from "../../src/host.js";
 import { questionsModule } from "../../src/server/harness/questions/tool.js";
@@ -67,6 +67,7 @@ async function setup() {
 		events: bus,
 		systemConversationId: system.id,
 		notify: { enabled: () => true, send: async (n) => void notes.push(n) },
+		registry,
 		sessions: { resolveCwd: async (c) => c },
 	};
 	harness.resume();
@@ -103,6 +104,62 @@ describe("schedules", () => {
 			"done",
 		]);
 		expect(notes.map((n) => n.title)).toEqual(["schedule ping: done"]);
+	});
+
+	it("runs a cron schedule on demand without disturbing its timing", async () => {
+		const { schedules, events, notes, prompts, cwd, system, h } = await setup();
+		const { id } = await schedules.create({ name: "daily", cron: "0 9 * * *", tz: "UTC", cwd, prompt: "go" });
+		const next = (await schedules.get(id))?.nextFireAt;
+		const before = Date.now();
+		const started = await schedules.run(id);
+		expect(started.id).toBe(id);
+		expect(started.run).toMatchObject({ status: "running" });
+		expect(started.run.fireAt).toBeGreaterThanOrEqual(before);
+		expect((await schedules.get(id))?.runs).toHaveLength(1);
+
+		const run = await until(async () => {
+			const r = (await schedules.get(id))?.runs[0];
+			return r?.status === "done" ? r : undefined;
+		});
+		expect(run.conversationId).toBe(started.run.conversationId);
+		expect(prompts[0]).toBe(`[scheduled run, fired ${new Date(started.run.fireAt).toISOString()}]\ngo`);
+		const index = await h.snapshot(SessionsDoc, system.id, ctx);
+		expect(index?.sessions[String(run.conversationId)]).toMatchObject({ kind: "schedule", scheduleId: id, cwd });
+		expect((await schedules.get(id))?.nextFireAt).toBe(next);
+		expect(events.filter((e) => e.type === "schedule.fired").map((e) => e.type === "schedule.fired" && e.run.status)).toEqual([
+			"running",
+			"done",
+		]);
+		expect(notes.map((n) => n.title)).toEqual(["schedule daily: done"]);
+		expect((await liveScheduleTasks(h)).length).toBe(1);
+	});
+
+	it("runs a disabled schedule on demand", async () => {
+		const { schedules, cwd } = await setup();
+		const { id } = await schedules.create({ name: "off", cron: "0 9 * * *", tz: "UTC", cwd, prompt: "x", enabled: false });
+		expect((await schedules.run(id)).run.status).toBe("running");
+		const run = await until(async () => {
+			const r = (await schedules.get(id))?.runs[0];
+			return r?.status === "done" ? r : undefined;
+		});
+		expect(run.conversationId).toBeDefined();
+		expect((await schedules.get(id))?.enabled).toBe(false);
+	});
+
+	it("refuses a manual run while the previous run is unsettled, and an unknown id", async () => {
+		const { schedules, cwd } = await setup();
+		const { id } = await schedules.create({ name: "busy", cron: "0 9 * * *", tz: "UTC", cwd, prompt: "x" });
+		await schedules.run(id);
+		const refused = await schedules.run(id).catch((e: unknown) => e);
+		expect(refused).toBeInstanceOf(HostError);
+		expect((refused as HostError).status).toBe(409);
+		expect((await schedules.get(id))?.runs).toHaveLength(1);
+		await until(async () => ((await schedules.get(id))?.runs[0]?.status === "done" ? true : undefined));
+		expect((await schedules.run(id)).run.status).toBe("running");
+		await until(async () => ((await schedules.get(id))?.runs[1]?.status === "done" ? true : undefined));
+
+		const missing = await schedules.run("nope").catch((e: unknown) => e);
+		expect((missing as HostError).status).toBe(404);
 	});
 
 	it("withholds ask_user from a scheduled run, since nobody is there to answer", async () => {

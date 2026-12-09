@@ -303,6 +303,7 @@ fun SchedulesScreen(
                                     onToggle = {
                                         mutate(s) { api.updateSchedule(s.id, UpdateScheduleRequest(enabled = !s.enabled)) }
                                     },
+                                    onRun = { mutate(s) { api.runSchedule(s.id) } },
                                     onEdit = { onEdit(s.id) },
                                     onDelete = { confirmDelete = s },
                                     onOpenSession = onOpenSession,
@@ -339,6 +340,7 @@ private fun ScheduleRow(
     busy: Boolean,
     onClick: () -> Unit,
     onToggle: () -> Unit,
+    onRun: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onOpenSession: (Long) -> Unit,
@@ -401,6 +403,17 @@ private fun ScheduleRow(
                     s.runs.takeLast(10).reversed().forEach { r -> RunLine(r, onOpenSession) }
                 }
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = onRun,
+                        enabled = !busy,
+                        modifier = Modifier.height(32.dp),
+                        shape = RoundedCornerShape(4.dp),
+                        border = BorderStroke(1.dp, ToborColors.muted),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = ToborColors.fg,
+                            disabledContentColor = ToborColors.subtle,
+                        ),
+                    ) { Text("run now", fontFamily = FontFamilies.Righteous, fontSize = 12.sp) }
                     OutlinedButton(
                         onClick = onToggle,
                         enabled = !busy,

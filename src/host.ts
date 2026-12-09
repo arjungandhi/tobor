@@ -28,6 +28,7 @@ import type {
 	QuestionField,
 	PutToborFileRequest,
 	Schedule,
+	ScheduleRun,
 	SessionDetail,
 	SessionId,
 	SessionKind,
@@ -229,6 +230,11 @@ export interface ScheduleService {
 	update(id: string, request: UpdateScheduleRequest): Promise<Schedule>;
 	/** Delete the definition and abort its task in one commit. */
 	delete(id: string): Promise<void>;
+	/**
+	 * Fire a schedule now, outside its timing: a manual trigger that ignores `enabled` and misfire grace. Returns once
+	 * the run's first input is admitted. Throws 404 for an unknown id and 409 while the previous run is unsettled.
+	 */
+	run(id: string): Promise<{ id: string; run: ScheduleRun }>;
 	/** Boot: create missing tasks for enabled definitions, abort orphans, re-wait unsettled run submissions. */
 	reconcile(): Promise<void>;
 }
