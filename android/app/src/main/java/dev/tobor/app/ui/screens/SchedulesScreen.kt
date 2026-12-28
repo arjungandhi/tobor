@@ -393,6 +393,7 @@ private fun ScheduleRow(
                 DetailLine("cwd", s.cwd)
                 DetailLine("model", s.model ?: "default")
                 DetailLine("approval", s.approvalMode ?: "ask")
+                DetailLine("archive runs", if (s.archiveRuns ?: true) "yes" else "no")
                 DetailLine("misfire grace", s.misfireGrace ?: "2h")
                 RuleLabel("prompt")
                 Text(s.prompt, fontFamily = FontFamilies.CourierPrime, fontSize = 12.sp, color = ToborColors.fg)
