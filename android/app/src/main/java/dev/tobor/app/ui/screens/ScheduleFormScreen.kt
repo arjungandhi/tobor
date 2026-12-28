@@ -116,6 +116,7 @@ fun ScheduleFormScreen(
     var cwd by remember { mutableStateOf("") }
     var model by remember { mutableStateOf("") }
     var approvalMode by remember { mutableStateOf("ask") }
+    var archiveRuns by remember { mutableStateOf(true) }
     var misfireGrace by remember { mutableStateOf("") }
     var suggestions by remember { mutableStateOf<List<String>>(emptyList()) }
     var submitting by remember { mutableStateOf(false) }
@@ -138,6 +139,7 @@ fun ScheduleFormScreen(
             cwd = s.cwd
             model = s.model ?: ""
             approvalMode = s.approvalMode ?: "ask"
+            archiveRuns = s.archiveRuns ?: true
             misfireGrace = s.misfireGrace ?: ""
             loaded = true
         } catch (e: CancellationException) {
@@ -309,6 +311,13 @@ fun ScheduleFormScreen(
                         }
                     }
 
+                    RuleLabel("archive runs")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(true, false).forEach { v ->
+                            OptionChip(if (v) "yes" else "no", archiveRuns == v) { archiveRuns = v }
+                        }
+                    }
+
                     RuleLabel("misfire grace")
                     OutlinedTextField(
                         value = misfireGrace,
@@ -360,6 +369,7 @@ fun ScheduleFormScreen(
                                                 tz = tz.trim().ifEmpty { null },
                                                 model = model.trim().ifEmpty { null },
                                                 approvalMode = approvalMode,
+                                                archiveRuns = archiveRuns,
                                                 misfireGrace = misfireGrace.trim().ifEmpty { null },
                                             ),
                                         )
@@ -375,6 +385,7 @@ fun ScheduleFormScreen(
                                                 tz = tz.trim().ifEmpty { null },
                                                 model = model.trim().ifEmpty { null },
                                                 approvalMode = approvalMode,
+                                                archiveRuns = archiveRuns,
                                                 misfireGrace = misfireGrace.trim().ifEmpty { null },
                                             ),
                                         )
