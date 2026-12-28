@@ -37,6 +37,8 @@ function fields(b: Record<string, unknown>): UpdateScheduleRequest {
 	}
 	const approvalMode = optEnum(b, "approval_mode", APPROVAL_MODES);
 	if (approvalMode !== undefined) out.approval_mode = approvalMode;
+	const archiveRuns = optBool(b, "archive_runs");
+	if (archiveRuns !== undefined) out.archive_runs = archiveRuns;
 	const enabled = optBool(b, "enabled");
 	if (enabled !== undefined) out.enabled = enabled;
 	return out;

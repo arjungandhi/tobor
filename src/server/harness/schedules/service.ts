@@ -57,6 +57,9 @@ export function validateSchedule(
 	if (merged.misfire_grace !== undefined && parseDuration(merged.misfire_grace) === undefined) {
 		errors.push({ path: "misfire_grace", message: "must be a duration such as 2h" });
 	}
+	if (merged.archive_runs !== undefined && typeof merged.archive_runs !== "boolean") {
+		errors.push({ path: "archive_runs", message: "must be a boolean" });
+	}
 	if (errors.length > 0) return { errors };
 	const fields: Fields = {
 		name: (merged.name as string).trim(),
@@ -70,6 +73,7 @@ export function validateSchedule(
 	if (merged.model !== undefined) fields.model = merged.model;
 	if (merged.approval_mode !== undefined) fields.approval_mode = merged.approval_mode;
 	if (merged.misfire_grace !== undefined) fields.misfire_grace = merged.misfire_grace;
+	if (merged.archive_runs !== undefined) fields.archive_runs = merged.archive_runs;
 	return { fields, errors };
 }
 

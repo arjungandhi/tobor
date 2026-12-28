@@ -94,7 +94,7 @@ describe("schedules", () => {
 
 		const conversationId = run.conversationId as ConversationId;
 		const index = await h.snapshot(SessionsDoc, system.id, ctx);
-		expect(index?.sessions[String(conversationId)]).toMatchObject({ kind: "schedule", scheduleId: id, cwd });
+		expect(index?.sessions[String(conversationId)]).toMatchObject({ kind: "schedule", scheduleId: id, cwd, archived: true });
 		expect(await h.snapshot(SessionDoc, conversationId, ctx)).toMatchObject({ approval_mode: "ask", mode: "solo", cwd });
 
 		expect((await schedules.get(id))?.nextFireAt).toBeUndefined();
@@ -124,7 +124,7 @@ describe("schedules", () => {
 		expect(run.conversationId).toBe(started.run.conversationId);
 		expect(prompts[0]).toBe(`[scheduled run, fired ${new Date(started.run.fireAt).toISOString()}]\ngo`);
 		const index = await h.snapshot(SessionsDoc, system.id, ctx);
-		expect(index?.sessions[String(run.conversationId)]).toMatchObject({ kind: "schedule", scheduleId: id, cwd });
+		expect(index?.sessions[String(run.conversationId)]).toMatchObject({ kind: "schedule", scheduleId: id, cwd, archived: true });
 		expect((await schedules.get(id))?.nextFireAt).toBe(next);
 		expect(events.filter((e) => e.type === "schedule.fired").map((e) => e.type === "schedule.fired" && e.run.status)).toEqual([
 			"running",
@@ -132,6 +132,36 @@ describe("schedules", () => {
 		]);
 		expect(notes.map((n) => n.title)).toEqual(["schedule daily: done"]);
 		expect((await liveScheduleTasks(h)).length).toBe(1);
+	});
+
+	it("creates run sessions unarchived when archive_runs is false, for fired and manual runs", async () => {
+		const { schedules, cwd, system, h } = await setup();
+		const at = new Date(Date.now() + 150).toISOString();
+		const fired = await schedules.create({ name: "visible", at, tz: "UTC", cwd, prompt: "x", archive_runs: false });
+		expect((await schedules.get(fired.id))?.archive_runs).toBe(false);
+		const firedRun = await until(async () => {
+			const r = (await schedules.get(fired.id))?.runs[0];
+			return r?.status === "done" ? r : undefined;
+		});
+		const manual = await schedules.create({ name: "visible-manual", cron: "0 9 * * *", tz: "UTC", cwd, prompt: "x", archive_runs: false });
+		const manualRun = (await schedules.run(manual.id)).run;
+		const index = await h.snapshot(SessionsDoc, system.id, ctx);
+		expect(index?.sessions[String(firedRun.conversationId)]).toMatchObject({ kind: "schedule", archived: false });
+		expect(index?.sessions[String(manualRun.conversationId)]).toMatchObject({ kind: "schedule", archived: false });
+	});
+
+	it("archives run sessions by default and follows an update of archive_runs", async () => {
+		const { schedules, cwd, system, h } = await setup();
+		const { id } = await schedules.create({ name: "toggle", cron: "0 9 * * *", tz: "UTC", cwd, prompt: "x" });
+		expect((await schedules.get(id))?.archive_runs).toBeUndefined();
+		const first = (await schedules.run(id)).run;
+		await until(async () => ((await schedules.get(id))?.runs[0]?.status === "done" ? true : undefined));
+		await schedules.update(id, { archive_runs: false });
+		expect((await schedules.get(id))?.archive_runs).toBe(false);
+		const second = (await schedules.run(id)).run;
+		const index = await h.snapshot(SessionsDoc, system.id, ctx);
+		expect(index?.sessions[String(first.conversationId)]?.archived).toBe(true);
+		expect(index?.sessions[String(second.conversationId)]?.archived).toBe(false);
 	});
 
 	it("runs a disabled schedule on demand", async () => {

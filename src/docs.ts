@@ -208,6 +208,8 @@ export type ScheduleRecord = {
 	approval_mode?: ApprovalMode;
 	/** Duration text, default `2h`. */
 	misfire_grace?: string;
+	/** Create run sessions archived; default true. */
+	archive_runs?: boolean;
 	enabled: boolean;
 	createdAt: number;
 	updatedAt: number;
