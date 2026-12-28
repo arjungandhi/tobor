@@ -175,11 +175,13 @@ describe("screen helpers", () => {
 	it("fieldRows shows current values and truncates a long multi-line prompt", () => {
 		const s = { id: "s1", name: "nightly", cron: "0 9 * * *", tz: "UTC", cwd: "/w", prompt: `first\nsecond`, model: "a/b", approval_mode: "auto", enabled: true, runs: [] } as unknown as Parameters<typeof fieldRows>[0];
 		const rows = fieldRows(s);
-		expect(rows.map((r) => r.field)).toEqual(["name", "timing", "tz", "cwd", "prompt", "model", "approval_mode", "misfire_grace"]);
+		expect(rows.map((r) => r.field)).toEqual(["name", "timing", "tz", "cwd", "prompt", "model", "approval_mode", "misfire_grace", "archive_runs"]);
 		expect(rows[1]!.description).toBe("cron 0 9 * * *");
 		expect(rows[4]!.description).toBe("first…");
 		expect(rows[5]!.description).toBe("a/b");
 		expect(rows[7]!.description).toContain("2h");
+		expect(rows[8]!.description).toContain("yes");
+		expect(fieldRows({ ...s, archive_runs: false })[8]!.description).toBe("no");
 	});
 
 	it("pdfPath names the file after project, slug and revision", () => {

@@ -66,7 +66,7 @@ export async function showSchedules(app: App, focus?: string): Promise<void> {
 	});
 }
 
-export type ScheduleField = "name" | "timing" | "tz" | "cwd" | "prompt" | "model" | "approval_mode" | "misfire_grace";
+export type ScheduleField = "name" | "timing" | "tz" | "cwd" | "prompt" | "model" | "approval_mode" | "misfire_grace" | "archive_runs";
 
 /** One row of the schedule field editor: the field name and its current value (dim when defaulted or absent). */
 export function fieldRows(s: Schedule): { field: ScheduleField; label: string; description: string }[] {
@@ -82,6 +82,7 @@ export function fieldRows(s: Schedule): { field: ScheduleField; label: string; d
 		{ field: "model", label: "model", description: s.model ?? c.dim("default") },
 		{ field: "approval_mode", label: "approval mode", description: s.approval_mode ?? c.dim("ask (default)") },
 		{ field: "misfire_grace", label: "misfire grace", description: s.misfire_grace ?? c.dim("2h (default)") },
+		{ field: "archive_runs", label: "archive runs", description: s.archive_runs === false ? "no" : `yes ${c.dim("(default)")}` },
 	];
 }
 
@@ -144,6 +145,19 @@ async function editField(app: App, s: Schedule, field: ScheduleField): Promise<b
 		);
 		if (!mode?.value) return false;
 		await app.api().updateSchedule(s.id, { approval_mode: mode.value });
+		return true;
+	}
+	if (field === "archive_runs") {
+		const pick = await app.pick(
+			`${s.name} · archive runs`,
+			[
+				{ value: true, label: "yes", description: "run sessions start archived (default)" },
+				{ value: false, label: "no", description: "run sessions appear in the active list" },
+			],
+			{ selected: s.archive_runs === false ? 1 : 0 },
+		);
+		if (pick?.value === undefined) return false;
+		await app.api().updateSchedule(s.id, { archive_runs: pick.value });
 		return true;
 	}
 	const title = field === "timing" ? `${s.name} · when` : `${s.name} · ${field.replace("_", " ")}`;
