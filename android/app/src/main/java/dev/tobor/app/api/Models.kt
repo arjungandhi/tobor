@@ -287,6 +287,8 @@ data class Schedule(
     val model: String? = null,
     @SerialName("approval_mode") val approvalMode: String? = null,
     @SerialName("misfire_grace") val misfireGrace: String? = null,
+    /** Run sessions are created archived; absent = true. */
+    @SerialName("archive_runs") val archiveRuns: Boolean? = null,
     val enabled: Boolean = true,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
@@ -305,6 +307,7 @@ data class CreateScheduleRequest(
     val model: String? = null,
     @SerialName("approval_mode") val approvalMode: String? = null,
     @SerialName("misfire_grace") val misfireGrace: String? = null,
+    @SerialName("archive_runs") val archiveRuns: Boolean? = null,
     val enabled: Boolean? = null,
 )
 
@@ -326,6 +329,7 @@ data class UpdateScheduleRequest(
     val model: String? = null,
     @SerialName("approval_mode") val approvalMode: String? = null,
     @SerialName("misfire_grace") val misfireGrace: String? = null,
+    @SerialName("archive_runs") val archiveRuns: Boolean? = null,
     val enabled: Boolean? = null,
 )
 
