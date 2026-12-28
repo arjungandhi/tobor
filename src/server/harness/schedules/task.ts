@@ -99,7 +99,7 @@ export async function createRunConversation(tx: Tx, start: RunStart): Promise<nu
 		kind: "schedule",
 		scheduleId: def.id,
 		createdAt: now,
-		archived: false,
+		archived: def.archive_runs !== false,
 	};
 	return record.id;
 }

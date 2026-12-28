@@ -153,6 +153,14 @@ describe("validateSchedule", () => {
 		expect(validateSchedule({ ...base, at: "soon" }, {}, { defaultTz: "UTC" }).errors[0]?.path).toBe("at");
 	});
 
+	it("keeps archive_runs when boolean and rejects other types", () => {
+		const ok = { ...base, cron: "0 9 * * *" };
+		expect(validateSchedule({ ...ok, archive_runs: false }, {}, { defaultTz: "UTC" }).fields?.archive_runs).toBe(false);
+		expect(validateSchedule(ok, {}, { defaultTz: "UTC" }).fields).not.toHaveProperty("archive_runs");
+		const bad = validateSchedule({ ...ok, archive_runs: "no" as unknown as boolean }, {}, { defaultTz: "UTC" });
+		expect(bad.errors.map((e) => e.path)).toEqual(["archive_runs"]);
+	});
+
 	it("hides next fire for disabled schedules and fired one-shots", () => {
 		const record: ScheduleRecord = {
 			id: "s",

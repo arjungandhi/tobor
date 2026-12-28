@@ -1,5 +1,5 @@
 import { defineTool } from "@earendil-works/pi-durable";
-import { obj, oneOf, opt, str } from "@earendil-works/pi-schema";
+import { bool, obj, oneOf, opt, str } from "@earendil-works/pi-schema";
 import type { Schedule } from "../../../api/types.js";
 import { SchedulesDoc } from "../../../docs.js";
 import { HostError, type ScheduleService } from "../../../host.js";
@@ -40,6 +40,7 @@ export function schedulesModule(task: ScheduleTask, service: () => ScheduleServi
 			model: opt(str({ description: "provider/modelId" })),
 			approval_mode: opt(oneOf(["ask", "auto"] as const, { description: "auto is refused for agent-created schedules" })),
 			misfire_grace: opt(str({ description: "Skip a fire missed by more than this, default 2h" })),
+			archive_runs: opt(bool({ description: "Create run sessions archived (hidden from the active list); default true" })),
 		}),
 		async execute(args, api, context) {
 			const cwd = args.cwd ?? (await api.agent(context)).cwd;

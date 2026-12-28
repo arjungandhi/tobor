@@ -544,6 +544,8 @@ export type ScheduleDefinition = {
 	approval_mode?: ApprovalMode;
 	/** Duration such as `2h`; default `2h`. */
 	misfire_grace?: string;
+	/** Create run sessions archived; default true. */
+	archive_runs?: boolean;
 	enabled: boolean;
 	createdAt: Millis;
 	updatedAt: Millis;
@@ -570,6 +572,8 @@ export type CreateScheduleRequest = {
 	model?: string;
 	approval_mode?: ApprovalMode;
 	misfire_grace?: string;
+	/** Create run sessions archived; default true. */
+	archive_runs?: boolean;
 	/** Default true. */
 	enabled?: boolean;
 };
